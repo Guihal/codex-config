@@ -1,0 +1,17 @@
+{
+  "_comment": "Memory writer: extracts durable facts from a finished session into the inbox queue. Never commits; confined by pi-memory-guard.sh; muted inside maintenance runs.",
+  "name": "memory",
+  "every_n_turns": 9999,
+  "on_turn_end": false,
+  "on_agent_end": true,
+  "model": "opencode-go/subq-savant-1.4-free",
+  "prompt_file": "memory.md",
+  "enabled": false,
+  "thinking": "low",
+  "timeout_min": 15,
+  "max_context_chars": 150000,
+  "skills": true,
+  "wrapper": "/home/penis/.pi/agent/scripts/pi-memory-guard.sh",
+  "deliver_verdict": false,
+  "skip_when_env": "PI_MEMORY_MAINTENANCE"
+}

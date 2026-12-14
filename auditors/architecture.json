@@ -1,0 +1,11 @@
+{
+  "_comment": "Architecture auditor: is the agent's recent code split into clean, single-purpose functions, or turning into spaghetti? DISABLED 2026-07-24 to keep only intent auditor (quota). Model moved to opencode-go 2026-08-03.",
+  "name": "architecture",
+  "every_n_turns": 20,
+  "model": "opencode-go/subq-savant-1.4-free",
+  "prompt_file": "architecture.md",
+  "enabled": false,
+  "thinking": "low",
+  "timeout_min": 10,
+  "max_context_chars": 150000
+}

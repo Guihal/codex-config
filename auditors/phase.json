@@ -1,0 +1,13 @@
+{
+  "_comment": "Frequent phase and logic nudge; bare runtime, no tools or extensions.",
+  "name": "phase",
+  "every_n_turns": 2,
+  "on_agent_end": true,
+  "model": "opencode-go/subq-savant-1.4-free",
+  "prompt_file": "phase.md",
+  "enabled": false,
+  "thinking": "low",
+  "timeout_min": 2,
+  "max_context_chars": 40000,
+  "bare": true
+}

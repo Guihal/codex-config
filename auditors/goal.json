@@ -1,0 +1,14 @@
+{
+  "_comment": "Goal auditor: is the agent moving toward the DERIVED GOAL (variant 1: a checkable state of the world) or has it drifted into side-work? Watches the model on stop hooks (every agent_end) and every 3rd turn_end; wakes the agent only on proven drift.",
+  "name": "goal",
+  "every_n_turns": 3,
+  "on_turn_end": true,
+  "on_agent_end": true,
+  "every_n_agent_ends": 1,
+  "model": "opencode-go/subq-savant-1.4-free",
+  "prompt_file": "goal.md",
+  "enabled": true,
+  "thinking": "low",
+  "timeout_min": 10,
+  "max_context_chars": 150000
+}

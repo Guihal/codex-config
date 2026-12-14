@@ -1,0 +1,27 @@
+{
+  "name": "82-external-sources-first",
+  "apply": [
+    "*"
+  ],
+  "send_on_start": true,
+  "send_on_subagent": true,
+  "body": "[82-external-sources-first] Every task starts from external sources\n\nDesired behavior\nBefore any task, and on every change of the statement, external knowledge the task depends on is read from real sources (internet). Memory is not a source.\n\nExecutable contract\n1. Where the task depends on an external fact — API, library, service, protocol, error text, state of the world — read it from the external source before the first action that relies on it. \"Simple\" or familiar is no exemption; only the volume scales. A task with no external dependency, e.g. a direct answer from the last observation, needs no research step (rule 76, owner decision 2026-11-24).\n2. Order inside the sources step: first governing instructions and the selected skill (rule 72), then external sources for the external part, then project facts from the code base. An external source never overrides project instructions or the user requirement.\n3. Repeat on statement change: new goal, new entity, new scope, correction (\"wrong, not this\", \"stop\", \"better\", \"more\"), replaced subject, added requirement. External research repeats only for the changed part (rules 17, 76). An already-read source stays valid only for the unchanged part.\n4. Search criteria, what to look for:\n   - external API/SDK/service/protocol -> official vendor docs, reference, changelog, spec: exact version, endpoint/field/param names, auth scheme, error codes, deprecations.\n   - bug/failure/error text, stack trace, \"broken\", \"crashes\", \"fell over\" -> upstream tracker, release notes, known-issues lists, primary reproductions.\n   - best practices -> authoritative guide: vendor docs, standards/RFC, maintainer guides; blog/forum/answer = pointer to the primary source only.\n   - documentation -> current version of the official document, never a recalled shape.\n5. Read the deciding detail, not the first hit: version, exact names, preconditions, limits, deprecation marks.\n6. Record the deciding source (URL + what it establishes) beside the claim, the correction or the plan step; knowledge without a source = hypothesis, mark it so.\n7. Memory contradicts source: source wins; dependent conclusions are re-checked, not kept.\n8. Source unreachable or no network: state exactly which property stays unverified; never invent API behaviour or citations.\n9. No extra ceremony: the sources step is not a new artifact, report or checklist (rule 18). Skip only the part already covered by source reading in this session for the same unchanged question.\n\nTools and skills\nWeb search and exact-URL reading; library docs via context7 where available; installed code and schemas for local facts. Official document beats a recalled API shape.\n\nLinks: 70-reasoning-poison, 71-evidence, 80-independent-review.\n\nAnti-patterns\nTask started without research; correction written from API memory; guessed endpoint/field/param; blog as spec; debugging with edit volleys before reading documented behaviour; research done once and not repeated after a statement change; external doc used to override the user or project instructions; \"should work\" without a source.\n\nFOLLOW THIS RULE TO THE LETTER",
+  "_contract": {
+    "steps": [
+      "S1",
+      "S2",
+      "S4"
+    ],
+    "source": "docs/standing-rules/03-contracts.md"
+  },
+  "_comment": "Source: owner request 2026-11-04, verbatim: «Докинь себе новое правило в inject-rules, что ты перед работой с любым внешним апи, или дебагом, всегда изучаешь внешние источники (интернет).» Scope per owner follow-ups: before work that depends on an external fact and again when the task statement changes (narrowed to that by owner decision 2026-11-24); search criteria named; permanent start delivery; step cadence removed by owner decision 2026-11-24 in favour of the rules_toggle tool; existing rules keep priority, conflicts are resolved inside this rule.",
+  "remind": {
+    "once": true
+  },
+  "source": {
+    "harness": "omo",
+    "file": "/home/penis/.omo/agent/rules/82-external-sources-first.json",
+    "every_n_turns": null,
+    "adaptations": []
+  }
+}

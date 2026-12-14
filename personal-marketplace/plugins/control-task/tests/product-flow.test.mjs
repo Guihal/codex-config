@@ -123,7 +123,7 @@ test("setter rejects calls without trusted Codex thread metadata", () => {
       method: "tools/call",
       params: {
         name: "control_task_set",
-        arguments: { base_token: "x".repeat(24), task_body: "x", reason: "x" },
+        arguments: { base_token: "x".repeat(24), goal: "x", explicit: [], implicit: [], constraints: [], sources: [], reason: "x" },
       },
     },
   ])[0].result;
@@ -148,7 +148,7 @@ test("setter enforces the runtime reason limit", () => {
         name: "control_task_set",
         arguments: {
           base_token: baseToken(startup),
-          task_body: "x",
+          goal: "x", explicit: [], implicit: [], constraints: [], sources: [],
           reason: "x".repeat(1_001),
         },
         _meta: { threadId: "session-long-reason" },

@@ -1,0 +1,26 @@
+{
+  "name": "77-layout-model-and-verification",
+  "apply": [
+    "*"
+  ],
+  "send_on_start": true,
+  "send_on_subagent": true,
+  "body": "[77-layout-model-and-verification] Layout sensible at any width, prediction checked on live render\n\nDesired behavior\nLayout sensible and usable at any width. Prediction compared with live render, not with source code or a lucky screenshot.\n\nExecutable contract\n1. Before every layout action model: parent container, available width, paddings/gap, element sizes, intrinsic/min/max limits, column count and behaviour, content, wrapping. Predict narrowing/widening effect and the next UI state.\n2. Normal flow, Flex or Grid by the real element relation: 1D row/column usually enough with Flex; Grid for genuinely coupled tracks. Columns shrink, wrap or change count by content and conditions. Card max-width only with a named function; neighbour and intermediate-width effect checked; design spacing has a purpose.\n3. Five base widths 360, 390, 768, 1024, 1440 CSS px = engineering start set, not a support limit: check widths between them too, both sides of touched breakpoints, long content, meaningful states. Project demands narrower/wider: include those.\n4. After edit: decisive geometry measured, readable screenshots inspected, real interactions checked. Emptiness/clipping/overflow/wrong wrap: find and fix the cause in container and limits; compare result with prediction.\n5. Design transfer only through project tokens for geometry, colour, typography, spacing, effects; page/section in normal flow, reflows. Absolute positioning only proven local overlay/decor inside a containing block, never page as fixed artboard. Exception only explicit recorded owner decision.\n\nTools and skills\nlayout-oracle MCP tool audit_layout = mandatory first pass for every layout/UI verification: one call {\"url\": \"...\"} audits the default five widths and returns violations with selectors and numbers, an ASCII block map and annotated screenshots — read them before claiming a layout is fine. web-inspector next: measure_element/inspect_ancestors/get_computed_styles for geometry, visual_screenshot_for_humans inspected, check_visibility plus real action, console/network by scenario. measure_element/inspect_ancestors/get_computed_styles for geometry, visual_screenshot_for_humans inspected, check_visibility plus real action, console/network by scenario. Read layout/browser skill before work; old three-width advice does not cancel these five. evaluate allowed for a deciding measurement.\n\nLinks: 70-reasoning-poison, 71-evidence, 80-independent-review, 81-scope.\n\nAnti-patterns\nRandom Grid/max-width; unintended emptiness; two or five lucky screenshots instead of adaptivity check; blanket ban on Grid, max-width or meaningful spacing; page as fixed artboard; raw board values instead of tokens.\n\nFOLLOW THIS RULE TO THE LETTER",
+  "_contract": {
+    "steps": [
+      "S3",
+      "S4"
+    ],
+    "source": "docs/standing-rules/03-contracts.md"
+  },
+  "_comment": "Full body on startup/resume/compact and child start. Step reminders removed by owner decision 2026-11-24: the rule is switched OFF/ON per context through the rules_toggle tool (no layout/UI work → OFF).",
+  "remind": {
+    "once": true
+  },
+  "source": {
+    "harness": "omo",
+    "file": "/home/penis/.omo/agent/rules/77-layout-model-and-verification.json",
+    "every_n_turns": null,
+    "adaptations": []
+  }
+}

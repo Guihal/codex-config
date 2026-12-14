@@ -39,7 +39,7 @@ function add(sessionId, token, items) {
         name: "control_task_add",
         arguments: {
           base_token: token,
-          items,
+          ...(Array.isArray(items) ? {explicit: items} : items),
           reason: "The user added requirements",
         },
         _meta: { threadId: sessionId },
@@ -78,7 +78,7 @@ test("items are appended and deduplicated by normalized key", () => {
   assert.equal(second.structuredContent.added, 1);
   assert.equal(second.structuredContent.skipped, 2);
 
-  const body = stateOf(sessionId).taskBody;
+  const body = stateOf(sessionId).explicit.join("\n");
   assert.equal(body.match(/требование A/gi).length, 1);
   assert.equal(body.match(/requirement B/gi).length, 1);
   assert.equal(body.match(/требование C/g).length, 1);
@@ -96,18 +96,26 @@ test("add without a recorded task is rejected", () => {
   assert.match(result.content[0].text, /call control_task_set first/);
 });
 
-test("add refuses to grow the anchor past the byte ceiling", () => {
-  const { sessionId, token } = newSession();
-  const nearLimit = "x".repeat(32 * 1024 - 200);
-  assert.equal(setTask(sessionId, token, nearLimit).isError, undefined);
-  const before = stateOf(sessionId).taskBody;
-
-  const result = add(sessionId, stateOf(sessionId).baseToken, [
-    "y".repeat(400),
-  ]);
-  assert.equal(result.isError, true);
-  assert.match(result.content[0].text, /would exceed 32768 bytes/);
-  assert.equal(stateOf(sessionId).taskBody, before);
+test("goal is uncapped, immutable via add and replaced whole by set", () => {
+  const {sessionId, token} = newSession();
+  const goal = "я".repeat(33000);
+  assert.equal(setTask(sessionId, token, goal).isError, undefined);
+  const next = stateOf(sessionId).baseToken;
+  assert.equal(add(sessionId, next, {goal: "changed", explicit: ["x"]}).isError, true);
+  assert.equal(add(sessionId, next, {sources: ["  "]}).isError, true);
+  assert.equal(add(sessionId, next, {sources: ["a"], constraints: ["a"], implicit: ["b (c)"]}).structuredContent.added, 3);
+  const current = stateOf(sessionId);
+  assert.equal(current.goal, goal);
+  assert.deepEqual(current.constraints, ["a"]);
+  assert.deepEqual(current.sources, ["a"]);
+  assert.deepEqual(current.implicit, ["b (c)"]);
+  assert.equal(setTask(sessionId, current.baseToken, "  ").isError, true);
+  assert.equal(setTask(sessionId, current.baseToken, "Все доступны").isError, undefined);
+  for (const source of ["resume", "compact"]) {
+    const text = additionalContext(invokeHook({session_id: sessionId, hook_event_name: "SessionStart", source}));
+    assert.ok(text.startsWith("ЦЕЛЬ: Все доступны\n"));
+    assert.ok(!text.includes(goal) && !text.includes("b (c)"));
+  }
 });
 
 test("control_task_add forces immediate re-injection", () => {

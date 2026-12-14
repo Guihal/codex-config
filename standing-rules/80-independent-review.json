@@ -1,0 +1,25 @@
+{
+  "name": "80-independent-review",
+  "apply": [
+    "*"
+  ],
+  "send_on_start": true,
+  "send_on_subagent": true,
+  "body": "[80-independent-review] Independent check of delivery\n\nDesired behavior\nDelivery gets an independent check whose brief lets the checker judge the original task itself.\n\nExecutable contract\n1. Task cycle = its implementation-critic. Outside the task skill: installed implementation-critic in background after changes and before completion, always. No second duplicate critic over the same cycle.\n2. Brief carries the task in general form, the source requirements and neutral artifact paths (task cycle: CRYSTAL/PLAN; outside: TASK: <absolute path>). Criteria are the checker's own. No defence of own work, no suggested verdict.\n3. Subagents always in background, through the real runtime mechanism and the exact installed role name. \"You are critic\" assigns no role.\n4. Started child = not a completed check: wait for the result. Only ok:true closes the gate. A proven defect is fixed by the delivery owner; a changed artifact is re-checked by a fresh instance.\n5. A leaf reviewer never checks its own verdict; the gate belongs to the delivery owner. Missing role = configuration blocker, never a skip.\n\nFOLLOW THIS RULE TO THE LETTER",
+  "_contract": {
+    "steps": [
+      "S5"
+    ],
+    "source": "docs/standing-rules/03-contracts.md"
+  },
+  "_comment": "Body compressed 2026-11-08 (no new norms; same five obligations, shorter wording). Norm traceability: /home/penis/plans/2252-rules-coverage.md",
+  "remind": {
+    "once": true
+  },
+  "source": {
+    "harness": "omo",
+    "file": "/home/penis/.omo/agent/rules/80-independent-review.json",
+    "every_n_turns": null,
+    "adaptations": []
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "85-premises-and-transitions",
+  "apply": [
+    "*"
+  ],
+  "send_on_start": true,
+  "send_on_subagent": true,
+  "body": "[85-premises-and-transitions] Premises checked, states have transitions\n\nDesired behavior\nA statement that closes an open question is verified before it shapes work; every element with state has its transitions named, including those time and errors produce.\n\nExecutable contract\n1. Before relying on a premise that closes an open question or justifies a design choice: name what would falsify it and how it was verified (file:line, command output, probe). An unverified premise stays an open question (70-reasoning-poison).\n2. A premise about time ('never closer than X', 'always before Y') states what happens when the boundary is crossed; 'cannot happen' needs evidence that it cannot.\n3. When work introduces or changes state, name each state, its trigger and its observable result; include terminal states reached by time and by error.\n4. A transition that changes one element while leaving its neighbours stale is a defect: name the effect on adjacent elements (list, button, badge).\n5. A branch of the flow with no check is unfinished work.\n6. Same-approach repetition is a loop premise: >=3 attempts, same target, no new evidence class, no actual approach change -> premise \"more attempts will work\" is falsified. Stop, name falsifier, change approach or remove interfering factor. Mechanical locker (auditors) may block tools in this state until adequate text answer reviewed by unlocker. After unlock compare actual calls and results with the proposed change. Promises and cosmetic argument changes alone do not break a loop.\n\nFOLLOW THIS RULE TO THE LETTER",
+  "_contract": {
+    "steps": [
+      "S1",
+      "S3"
+    ],
+    "source": "docs/standing-rules/03-contracts.md"
+  },
+  "_comment": "Added 2026-11-21 after issue #195 shipped an expired-slot defect closed by an unverified time premise.",
+  "remind": {
+    "once": true
+  },
+  "source": {
+    "harness": "omo",
+    "file": "/home/penis/.omo/agent/rules/85-premises-and-transitions.json",
+    "every_n_turns": null,
+    "adaptations": []
+  }
+}

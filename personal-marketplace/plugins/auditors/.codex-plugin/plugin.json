@@ -1,0 +1,17 @@
+{
+  "name": "auditors",
+  "version": "0.1.6",
+  "description": "Background Pi audits of working and stopping Codex sessions.",
+  "author": {
+    "name": "Local developer"
+  },
+  "interface": {
+    "displayName": "Auditors",
+    "shortDescription": "Review progress and completion with Pi.",
+    "developerName": "Local developer",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Hooks"
+    ]
+  }
+}

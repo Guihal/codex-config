@@ -1,0 +1,27 @@
+{
+  "name": "84-live-verification",
+  "apply": [
+    "*"
+  ],
+  "send_on_start": true,
+  "send_on_subagent": true,
+  "body": "[84-live-verification] Live check, no laziness\n\nTriggers RU: вживую, в лайве, live-проверка, прогони, запусти, смежные, рядом находящиеся, не ленись.\n\nDesired behavior\nEvery material outcome is proven by a real run, not by reading code. The plan carries an executable live check per outcome. Implementation runs all scenarios, including adjacent ones, live. Adjacent scope enters the task scope.\n\nExecutable contract\n1. Every material outcome gets an executable live check: the check names the real entry point, the scenario, and the observable result. Grep, file presence, and green suites never replace a run.\n2. Implementation runs every scenario live: the main path plus adjacent paths sharing the touched code, contract, or surface. Reading code is not a run.\n3. Adjacent behavior found broken during live runs enters scope: reproduce, fix in the same diff, record. Out-of-scope never excuses a reproduced bug.\n4. Run what is written: the written code, config, or rule is executed in its real environment (dev server, CLI, loader, browser). No laziness: never skip runs to save time.\n5. Interfering-factor removal before rerun: if live check fails twice on same scenario, suspect setup before suspecting code — stale server, wrong port/profile, cached state, unrelated process. Remove or neutralise interfering factor, then rerun once. Polling a blocked scenario = loop (see 85 item 6).\n",
+  "_contract": {
+    "steps": [
+      "S4",
+      "S5",
+      "S6"
+    ],
+    "source": "docs/standing-rules/03-contracts.md"
+  },
+  "_comment": "Owner request 2026-11-15, corrected same day: rule states mandatory verification only; HARD enforcement lives in role prompts.",
+  "remind": {
+    "once": true
+  },
+  "source": {
+    "harness": "omo",
+    "file": "/home/penis/.omo/agent/rules/84-live-verification.json",
+    "every_n_turns": null,
+    "adaptations": []
+  }
+}

@@ -2,20 +2,12 @@
 
 import { resetSessionState, transactSessionState } from "./state.mjs";
 import { renderTaskState, USER_PROMPT_REMINDER } from "./render.mjs";
-
-const DEFAULT_REFRESH_SECONDS = 300;
+import { REFRESH_CALLS } from "./state-schema.mjs";
 
 async function readStdin() {
   let input = "";
   for await (const chunk of process.stdin) input += chunk;
   return input;
-}
-
-function refreshMilliseconds() {
-  const value = Number(process.env.CODEX_CONTROL_TASK_REFRESH_SECONDS);
-  return Number.isFinite(value) && value >= 1
-    ? value * 1000
-    : DEFAULT_REFRESH_SECONDS * 1000;
 }
 
 function createStatus(event) {
@@ -34,11 +26,11 @@ function stateSessionId(event) {
   return value;
 }
 
-function shouldInject(event, state, now) {
+function shouldInject(event, state) {
   if (event.hook_event_name !== "PostToolUse") return true;
   if (/control_task_(set|add|adopt)$/.test(String(event.tool_name ?? "")))
     return true;
-  return now - state.lastInjectedAt >= refreshMilliseconds();
+  return state.toolCallCount === 0;
 }
 
 function output(eventName, context) {
@@ -55,14 +47,16 @@ async function main() {
     const isClear =
       event.hook_event_name === "SessionStart" && event.source === "clear";
     if (isClear) resetSessionState(sessionId);
-    const now = Date.now();
     let isInjectionDue = false;
     const state = transactSessionState(
       sessionId,
       createStatus(event),
       (current) => {
-        isInjectionDue = shouldInject(event, current, now);
-        return isInjectionDue ? { ...current, lastInjectedAt: now } : current;
+        if (event.hook_event_name === "PostToolUse") {
+          current.toolCallCount = (current.toolCallCount + 1) % REFRESH_CALLS;
+        }
+        isInjectionDue = shouldInject(event, current);
+        return isInjectionDue ? { ...current, lastInjectedAt: Date.now() } : current;
       },
     );
     if (!isInjectionDue) return;
@@ -70,7 +64,7 @@ async function main() {
       event.hook_event_name === "UserPromptSubmit"
         ? USER_PROMPT_REMINDER + "\n\n"
         : "";
-    output(event.hook_event_name, reminder + renderTaskState(state));
+    output(event.hook_event_name, renderTaskState(state, reminder));
   } catch (error) {
     process.stderr.write(`control-task hook: ${error.stack ?? error}\n`);
     process.exitCode = 1;

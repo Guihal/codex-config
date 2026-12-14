@@ -1,0 +1,14 @@
+{
+  "_comment": "Reality auditor: does the agent's account of its own work match the user's requirement and the evidence in this session? Catches unsupported claims, claims contradicted by tool output, requirements the agent silently replaced, scope it dropped, and completion asserted before it was earned. Reads only; corrects course, never stops the run.",
+  "name": "reality",
+  "every_n_turns": 32,
+  "on_turn_end": true,
+  "on_agent_end": false,
+  "model": "opencode-go/subq-savant-1.4-free",
+  "prompt_file": "reality.md",
+  "enabled": false,
+  "thinking": "low",
+  "timeout_min": 10,
+  "max_context_chars": 150000,
+  "skip_when_env": "PI_SUBAGENT_CHILD"
+}

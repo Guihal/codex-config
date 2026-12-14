@@ -17,22 +17,20 @@ const AGENTS = path.join(HOME, ".codex", "AGENTS.md");
 // omo counts completed model steps, Codex counts tool calls; the delivered
 // cadence is the Codex scale derived once from the working installation.
 const CADENCE = {
-  "01-operating-principle": 3,
-  "17-user-correction-rebase": null,
-  "18-intent-stream-map": null,
-  "68-reason-in-user-language": 37,
-  "70-reasoning-poison": 2,
-  "71-user-intent-outcome": 5,
-  "72-project-sources-details": 13,
-  "73-tests-not-proof": 7,
-  "74-use-context-frontier": 17,
-  "75-evidence-or-blocker": 19,
-  "76-execution-progress-close-questions": 11,
-  "77-layout-model-and-verification": 23,
-  "79-behavior-comments-and-contract": 29,
-  "80-independent-review": 31,
-  "81-engineering-invariants": 41,
-  "84-communication-profile": null,
+  "70-reasoning-poison": 7,
+  "71-evidence": null,
+  "77-layout-model-and-verification": null,
+  "80-independent-review": null,
+  "81-scope": null,
+  "82-external-sources-first": null,
+  "83-skill-scenarios": null,
+  "84-live-verification": null,
+  "85-premises-and-transitions": null,
+  "86-owner-references-recent-agent-context": null,
+  "87-missing-detail-from-goal": null,
+  "88-code-writing": null,
+  "89-context-windows": 6,
+  "84-communication-profile": null
 };
 
 // Rules authored for Codex itself, not ported from omo: rule 84 is the
@@ -84,17 +82,17 @@ test("PS-6: every catalogue rule equals its omo original modulo the recorded ada
     );
     assert.equal(
       ported.remind.suffix ?? "",
-      source.remind.suffix ?? "",
+      source.remind?.suffix ?? "",
       `${ported.name}: suffix drifted`,
     );
     assert.equal(
       ported.remind.every_input === true,
-      source.remind.every_input === true,
+      source.remind?.every_input === true,
       `${ported.name}: the every_input trigger drifted`,
     );
     assert.equal(
       ported.remind.send_full_rule === true,
-      source.remind.send_full_rule === true,
+      source.remind?.send_full_rule === true,
       `${ported.name}: send_full_rule drifted`,
     );
     assert.equal(

@@ -270,50 +270,10 @@ Follow current tool schemas. Select evidence by property, not token cost alone; 
 
 самостоятельный чек: `codex mcp list --json` + ожидаемый вывод: web-inspector присутствует; playwright и browser-inspector отсутствуют.
 
-## Standing rules (ported from mcode)
+## Standing rules in Codex
 
-Authority: on 2026-10-23 the user ordered the mcode standing rules to be ported into
-Codex ("только кодекс сейчас интересует"). Source of truth for the port:
-`~/.minimax/rules/*.json` (14 rules) with the stage contract S1–S6 from
-`docs/standing-rules/03-contracts.md`. The mcode catalogue itself is not modified.
-Each ported file records its origin and every adaptation — text and delivery —
-under `source`; the generator is `~/.codex/standing-rules/_port-from-mcode.py`.
-
-Where each rule is delivered. A large hook output does not reach the model whole,
-so the catalogue is delivered in parts: a digest at session start (rule, purpose,
-path of the full contract), the compressed contract of a rule on its own cadence,
-the full contract of one rule per tool call (each rule once per session), and the
-compressed contract of every `every_input` rule on each user message. A rule that
-matters is read from its file.
-
-| Rule | Owner | Delivery |
-| --- | --- | --- |
-| 70-reasoning-poison | pinned plugin payload (frozen English companion, unchanged bytes) + `~/.codex/standing-rules/70-reasoning-poison.json` | full contract on every user message and every 2 tool calls; pinned companion every 5 calls |
-| 71-user-intent-outcome | pinned plugin payload + `~/.codex/standing-rules/71-user-intent-outcome.json` | full contract once per session; compressed contract every 5 calls; pinned companion every 13 calls |
-| 72-project-sources-details | pinned plugin payload + `~/.codex/standing-rules/72-project-sources-details.json` | full contract once per session; compressed contract every 13 calls; pinned companion every 17 calls |
-| 01-operating-principle | `~/.codex/standing-rules/01-operating-principle.json` | digest at start; compressed contract every 3 calls; full contract once per session |
-| 17-user-correction-rebase | `~/.codex/standing-rules/17-user-correction-rebase.json` | digest at start; compressed contract on every user message; full contract once per session |
-| 68-reason-in-user-language | `~/.codex/standing-rules/68-reason-in-user-language.json` | digest at start; compressed contract on every user message and every 37 calls; full contract once per session |
-| 73-tests-not-proof | `~/.codex/standing-rules/73-tests-not-proof.json` | digest at start; compressed contract every 7 calls; full contract once per session |
-| 74-use-context-frontier | `~/.codex/standing-rules/74-use-context-frontier.json` | digest at start; compressed contract every 17 calls; full contract once per session |
-| 75-evidence-or-blocker | `~/.codex/standing-rules/75-evidence-or-blocker.json` | digest at start; compressed contract every 19 calls; full contract once per session |
-| 76-execution-progress-close-questions | `~/.codex/standing-rules/76-execution-progress-close-questions.json` | digest at start; compressed contract every 11 calls; full contract once per session |
-| 77-layout-model-and-verification | `~/.codex/standing-rules/77-layout-model-and-verification.json` | digest at start; compressed contract every 23 calls; full contract once per session |
-| 79-behavior-comments-and-contract | `~/.codex/standing-rules/79-behavior-comments-and-contract.json` | digest at start; compressed contract every 29 calls; full contract once per session |
-| 80-independent-review | `~/.codex/standing-rules/80-independent-review.json` | digest at start; compressed contract every 31 calls; full contract once per session |
-| 81-engineering-invariants | `~/.codex/standing-rules/81-engineering-invariants.json` | digest at start; compressed contract every 41 calls; full contract once per session |
-| 82-verification-scope-bounded | this file, below | always in context |
-
-Priority: where a catalogue rule and an English section of this file describe the
-same obligation, the catalogue rule governs the behaviour. The English sections
-keep the Codex-specific mechanics (Web Inspector operation, base64 handling,
-named-role dispatch) and stay valid where they do not conflict. Rule 82 in this
-file belongs to the same set: it bounds the width of verification and does not
-cancel mandatory checks of other rules — on a direct conflict between 82 and
-another rule (for example 73, which requires repeating an affected check when one
-failure could mask an independent property), the more specific mandatory check
-wins, and 82 governs only what is added beyond it. Rule texts are delivered once,
-from their owner above; do not restate them here.
+The OMO catalogue under ~/.omo/agent/rules is the source for the Codex
+standing-rules port. Rule 82 below is a separate resident Codex instruction.
 
 ### 82-verification-scope-bounded — ограничивай ширину верификации
 
@@ -365,38 +325,6 @@ bash/native runtime, Web Inspector, тесты — по проверяемому
 
 самостоятельный чек: `TMPDIR=/home/penis/tmp node --test ~/.codex/personal-marketplace/plugins/reasoning-poison/tests/*.test.mjs` + ожидаемый вывод: exit 0, fail 0; `ls ~/.codex/standing-rules/*.json | wc -l` + ожидаемый вывод: 14 файлов правил, каждый с `body` и `remind`.
 
-## Rule delivery in Codex
-
-- `~/.codex/standing-rules/<name>.json` carries the contract: `body` is the full rule,
-  `remind.suffix` a short reminder, and `remind.send_full_rule: true` sends `body` instead.
-- Delivery points: full bodies and the catalogue digest at session start and at subagent start,
-  `every_input` rules on every user message, and one rule's full body per tool call inside the
-  `CODEX_STANDING_RULES_BUDGET` budget.
-- `remind.every_n_tools` counts tool calls in this harness, not model steps; `every_n_turns` is
-  accepted as an alias so a rule authored for the other unit still loads.
-- A rule with no cadence must set `every_input`; a rule without `send_full_rule` must carry a
-  non-empty suffix, otherwise the loader drops it and reports the problem.
-- Accepted compaction restores full bodies. Reminders never modify the user's own message text.
-
-| Rule | Reminder cadence | Responsibility |
-| --- | --- | --- |
-| 01-operating-principle | every 3 tool calls | Reference → verified result |
-| 17-user-correction-rebase | every user message | Compatible requirements + delta |
-| 18-intent-stream-map | every user message | Message → block map, every object closed |
-| 68-reason-in-user-language | every user message + every 37 tool calls | Answer in the user's language |
-| 70-reasoning-poison | every user message + every 2 tool calls, full body | Checkable premises + goal |
-| 71-user-intent-outcome | every 5 tool calls | Full outcome + prediction |
-| 72-project-sources-details | every 13 tool calls | Sources, skills, schemas |
-| 73-tests-not-proof | every 7 tool calls | Behaviour + logs |
-| 74-use-context-frontier | every 17 tool calls | Dependency context, handoff |
-| 75-evidence-or-blocker | every 19 tool calls | Evidence per claim |
-| 76-execution-progress-close-questions | every 11 tool calls | Action, questions, finish |
-| 77-layout-model-and-verification | every 23 tool calls | Layout model, live render |
-| 79-behavior-comments-and-contract | every 29 tool calls | Behaviour comments + contract |
-| 80-independent-review | every 31 tool calls | Independent review, background roles |
-| 81-engineering-invariants | every 41 tool calls | Owners, trust boundaries, resources |
-| 82-verification-scope-bounded | resident, no cadence | Bounded verification, no theatre |
-
 ## Standing rules, autonomy and ownership
 
 The behavioural rules live in `~/.codex/standing-rules/`, one file per rule, generated from the omo
@@ -416,38 +344,6 @@ followed. `82-verification-scope-bounded` is resident here because verification 
 completion: check the properties the task requires with the cheapest sufficient observation, and
 never expand verification to feel confident. Report what was verified and what remains unverified,
 and never present a guess, a partial result or a plan as a result.
-
-## Rule delivery in Codex
-
-- `~/.codex/standing-rules/<name>.json` carries the contract: `body` is the full rule,
-  `remind.suffix` a short reminder, and `remind.send_full_rule: true` sends `body` instead.
-- Delivery points: full bodies and the catalogue digest at session start and at subagent start,
-  `every_input` rules on every user message, and one rule's full body per tool call inside the
-  `CODEX_STANDING_RULES_BUDGET` budget.
-- `remind.every_n_tools` counts tool calls in this harness, not model steps; `every_n_turns` is
-  accepted as an alias so a rule authored for the other unit still loads.
-- A rule with no cadence must set `every_input`; a rule without `send_full_rule` must carry a
-  non-empty suffix, otherwise the loader drops it and reports the problem.
-- Accepted compaction restores full bodies. Reminders never modify the user's own message text.
-
-| Rule | Reminder cadence | Responsibility |
-| --- | --- | --- |
-| 01-operating-principle | every 3 tool calls | Reference → verified result |
-| 17-user-correction-rebase | every user message | Compatible requirements + delta |
-| 18-intent-stream-map | every user message | Message → block map, every object closed |
-| 68-reason-in-user-language | every user message + every 37 tool calls | Answer in the user's language |
-| 70-reasoning-poison | every user message + every 2 tool calls, full body | Checkable premises + goal |
-| 71-user-intent-outcome | every 5 tool calls | Full outcome + prediction |
-| 72-project-sources-details | every 13 tool calls | Sources, skills, schemas |
-| 73-tests-not-proof | every 7 tool calls | Behaviour + logs |
-| 74-use-context-frontier | every 17 tool calls | Dependency context, handoff |
-| 75-evidence-or-blocker | every 19 tool calls | Evidence per claim |
-| 76-execution-progress-close-questions | every 11 tool calls | Action, questions, finish |
-| 77-layout-model-and-verification | every 23 tool calls | Layout model, live render |
-| 79-behavior-comments-and-contract | every 29 tool calls | Behaviour comments + contract |
-| 80-independent-review | every 31 tool calls | Independent review, background roles |
-| 81-engineering-invariants | every 41 tool calls | Owners, trust boundaries, resources |
-| 82-verification-scope-bounded | resident, no cadence | Bounded verification, no theatre |
 
 ## Standing rules, autonomy and ownership
 
@@ -480,38 +376,6 @@ These obligations bind every role, including runtime-bundled roles whose prompts
    verifiability blocks; taste, naming and "could be cleaner" are a line at most, never a blocker.
 3. Do not police semantics: one question decides — does this solve the task; never block on crystal
    or plan wording, or on the absence of an artifact nobody asked for.
-
-## Rule delivery in Codex
-
-- `~/.codex/standing-rules/<name>.json` carries the contract: `body` is the full rule,
-  `remind.suffix` a short reminder, and `remind.send_full_rule: true` sends `body` instead.
-- Delivery points: full bodies and the catalogue digest at session start and at subagent start,
-  `every_input` rules on every user message, and one rule's full body per tool call inside the
-  `CODEX_STANDING_RULES_BUDGET` budget.
-- `remind.every_n_tools` counts tool calls in this harness, not model steps; `every_n_turns` is
-  accepted as an alias so a rule authored for the other unit still loads.
-- A rule with no cadence must set `every_input`; a rule without `send_full_rule` must carry a
-  non-empty suffix, otherwise the loader drops it and reports the problem.
-- Accepted compaction restores full bodies. Reminders never modify the user's own message text.
-
-| Rule | Reminder cadence | Responsibility |
-| --- | --- | --- |
-| 01-operating-principle | every 3 tool calls | Reference → verified result |
-| 17-user-correction-rebase | every user message | Compatible requirements + delta |
-| 18-intent-stream-map | every user message | Message → block map, every object closed |
-| 68-reason-in-user-language | every user message + every 37 tool calls | Answer in the user's language |
-| 70-reasoning-poison | every user message + every 2 tool calls, full body | Checkable premises + goal |
-| 71-user-intent-outcome | every 5 tool calls | Full outcome + prediction |
-| 72-project-sources-details | every 13 tool calls | Sources, skills, schemas |
-| 73-tests-not-proof | every 7 tool calls | Behaviour + logs |
-| 74-use-context-frontier | every 17 tool calls | Dependency context, handoff |
-| 75-evidence-or-blocker | every 19 tool calls | Evidence per claim |
-| 76-execution-progress-close-questions | every 11 tool calls | Action, questions, finish |
-| 77-layout-model-and-verification | every 23 tool calls | Layout model, live render |
-| 79-behavior-comments-and-contract | every 29 tool calls | Behaviour comments + contract |
-| 80-independent-review | every 31 tool calls | Independent review, background roles |
-| 81-engineering-invariants | every 41 tool calls | Owners, trust boundaries, resources |
-| 82-verification-scope-bounded | resident, no cadence | Bounded verification, no theatre |
 
 ## Standing rules, autonomy and ownership
 
@@ -550,38 +414,6 @@ These obligations bind every role, including runtime-bundled roles whose prompts
    verifiability blocks; taste, naming and "could be cleaner" are a line at most, never a blocker.
 3. Do not police semantics: one question decides — does this solve the task; never block on crystal
    or plan wording, or on the absence of an artifact nobody asked for.
-
-## Rule delivery in Codex
-
-- `~/.codex/standing-rules/<name>.json` carries the contract: `body` is the full rule,
-  `remind.suffix` a short reminder, and `remind.send_full_rule: true` sends `body` instead.
-- Delivery points: full bodies and the catalogue digest at session start and at subagent start,
-  `every_input` rules on every user message, and one rule's full body per tool call inside the
-  `CODEX_STANDING_RULES_BUDGET` budget.
-- `remind.every_n_tools` counts tool calls in this harness, not model steps; `every_n_turns` is
-  accepted as an alias so a rule authored for the other unit still loads.
-- A rule with no cadence must set `every_input`; a rule without `send_full_rule` must carry a
-  non-empty suffix, otherwise the loader drops it and reports the problem.
-- Accepted compaction restores full bodies. Reminders never modify the user's own message text.
-
-| Rule | Reminder cadence | Responsibility |
-| --- | --- | --- |
-| 01-operating-principle | every 3 tool calls | Reference → verified result |
-| 17-user-correction-rebase | every user message | Compatible requirements + delta |
-| 18-intent-stream-map | every user message | Message → block map, every object closed |
-| 68-reason-in-user-language | every user message + every 37 tool calls | Answer in the user's language |
-| 70-reasoning-poison | every user message + every 2 tool calls, full body | Checkable premises + goal |
-| 71-user-intent-outcome | every 5 tool calls | Full outcome + prediction |
-| 72-project-sources-details | every 13 tool calls | Sources, skills, schemas |
-| 73-tests-not-proof | every 7 tool calls | Behaviour + logs |
-| 74-use-context-frontier | every 17 tool calls | Dependency context, handoff |
-| 75-evidence-or-blocker | every 19 tool calls | Evidence per claim |
-| 76-execution-progress-close-questions | every 11 tool calls | Action, questions, finish |
-| 77-layout-model-and-verification | every 23 tool calls | Layout model, live render |
-| 79-behavior-comments-and-contract | every 29 tool calls | Behaviour comments + contract |
-| 80-independent-review | every 31 tool calls | Independent review, background roles |
-| 81-engineering-invariants | every 41 tool calls | Owners, trust boundaries, resources |
-| 82-verification-scope-bounded | resident, no cadence | Bounded verification, no theatre |
 
 ## Communication (rewritten by the brief)
 
@@ -637,60 +469,27 @@ These obligations bind every role, including runtime-bundled roles whose prompts
 3. Do not police semantics: one question decides — does this solve the task; never block on crystal
    or plan wording, or on the absence of an artifact nobody asked for.
 
-## Responsibility registry
-
-| Rule | Responsibility |
-| --- | --- |
-| 01-operating-principle | Source → verified outcome |
-| 17-user-correction-rebase | Compatible requirements + delta |
-| 18-intent-stream-map | Message → block map, every object closed |
-| 68-reason-in-user-language | Original understood, no translation |
-| 70-reasoning-poison | Checkable premises + goal |
-| 71-user-intent-outcome | Full outcome + prediction |
-| 72-project-sources-details | Sources, skills, schemas |
-| 73-tests-not-proof | Behaviour + logs |
-| 74-use-context-frontier | Dependency context, handoff |
-| 75-evidence-or-blocker | Evidence per claim |
-| 76-execution-progress-close-questions | Action, questions, finish |
-| 77-layout-model-and-verification | Layout model, live render |
-| 79-behavior-comments-and-contract | Behaviour comments + contract |
-| 80-independent-review | Independent review, background roles |
-| 81-engineering-invariants | Owners, trust boundaries, resources |
-| 82-verification-scope-bounded | Bounded verification, no theatre |
-| 84-communication-profile | Communication profile, brief-owned |
-
 ## Rule delivery in Codex
 
-- `~/.codex/standing-rules/<name>.json` carries the contract: `body` is the full rule,
-  `remind.suffix` a short reminder, and `remind.send_full_rule: true` sends `body` instead.
-- Delivery points: full bodies and the catalogue digest at session start and at subagent start,
-  `every_input` rules on every user message, and one rule's full body per tool call inside the
-  `CODEX_STANDING_RULES_BUDGET` budget.
-- `remind.every_n_tools` counts tool calls in this harness, not model steps; `every_n_turns` is
-  accepted as an alias so a rule authored for the other unit still loads.
-- A rule with no cadence must set `every_input`; a rule without `send_full_rule` must carry a
-  non-empty suffix, otherwise the loader drops it and reports the problem.
-- Accepted compaction restores full bodies. Reminders never modify the user's own message text.
+The reasoning-poison hook reads ~/.codex/standing-rules/*.json. Starts deliver
+a digest. Read relevant files immediately. Full bodies follow one per tool
+call within the catalogue budget. Only explicit reminders recur. OMO tools
+apply where available, subject to Codex storage and permission boundaries.
 
-| Rule | Reminder cadence | Responsibility |
-| --- | --- | --- |
-| 01-operating-principle | every 3 tool calls | Reference → verified result |
-| 17-user-correction-rebase | every user message | Compatible requirements + delta |
-| 18-intent-stream-map | every user message | Message → block map, every object closed |
-| 68-reason-in-user-language | every user message + every 37 tool calls | Answer in the user's language |
-| 70-reasoning-poison | every user message + every 2 tool calls, full body | Checkable premises + goal |
-| 71-user-intent-outcome | every 5 tool calls | Full outcome + prediction |
-| 72-project-sources-details | every 13 tool calls | Sources, skills, schemas |
-| 73-tests-not-proof | every 7 tool calls | Behaviour + logs |
-| 74-use-context-frontier | every 17 tool calls | Dependency context, handoff |
-| 75-evidence-or-blocker | every 19 tool calls | Evidence per claim |
-| 76-execution-progress-close-questions | every 11 tool calls | Action, questions, finish |
-| 77-layout-model-and-verification | every 23 tool calls | Layout model, live render |
-| 79-behavior-comments-and-contract | every 29 tool calls | Behaviour comments + contract |
-| 80-independent-review | every 31 tool calls | Independent review, background roles |
-| 81-engineering-invariants | every 41 tool calls | Owners, trust boundaries, resources |
-| 84-communication-profile | every user message | Communication profile, brief-owned |
-| 82-verification-scope-bounded | resident, no cadence | Bounded verification, no theatre |
+- 70-reasoning-poison — every 7 tool calls
+- 71-evidence — once
+- 77-layout-model-and-verification — once
+- 80-independent-review — once
+- 81-scope — once
+- 82-external-sources-first — once
+- 83-skill-scenarios — once
+- 84-live-verification — once
+- 85-premises-and-transitions — once
+- 86-owner-references-recent-agent-context — once
+- 87-missing-detail-from-goal — once
+- 88-code-writing — once
+- 89-context-windows — every 6 tool calls
+- 84-communication-profile — every user message
 
 ## Standing rules, autonomy and ownership
 

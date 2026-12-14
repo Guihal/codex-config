@@ -1,0 +1,16 @@
+{
+  "_comment": "Locker auditor: detects same-approach loop state (>=3 attempts, zero new evidence, no approach change) and locks tools mechanically until unlocker accepts an adequate text answer. Muted inside delegated child sessions like other auditors.",
+  "name": "locker",
+  "every_n_turns": 3,
+  "on_turn_end": true,
+  "on_agent_end": true,
+  "every_n_agent_ends": 1,
+  "model": "opencode-go/subq-savant-1.4-free",
+  "prompt_file": "locker.md",
+  "enabled": false,
+  "thinking": "low",
+  "timeout_min": 10,
+  "max_context_chars": 150000,
+  "skip_when_env": "PI_SUBAGENT_CHILD",
+  "deliver_verdict": true
+}

@@ -1,0 +1,27 @@
+{
+  "name": "89-context-windows",
+  "apply": [
+    "*"
+  ],
+  "send_on_start": true,
+  "send_on_subagent": true,
+  "body": "[89-context-windows]\nDesired behavior\nModel owns its context window. Nothing summarized behind its back: what survives a window change = notes the model wrote itself. Details → recover by search from history, never by asking user to repeat.\n\nExecutable contract\n1. Tools: notes, history, new_context, get_context_remaining. After a reset read window header first, then notes, then history for gaps.\n2. notes = session-bound files (sessions/<cwd-slug>/<sessionId>/notes/). Write while working, not at last moment: goal, owner words verbatim, decisions + why, done, learned (reusable), next steps. Append or edit, never re-compress. No task tracking: control_task and todo own goals and statuses.\nObligation: useful knowledge learned in this window (verified fact, decision + why, reusable recipe, refutation) → save it to notes at once; no new knowledge → no write, continue.\nTHREAD_HINT.md = what the next window must see first, ≤ 4000 bytes; model writes it before new_context; longer hint is not shown.\n3. new_context → when the pressure reminder came, or when the window is 95 % full by (used − 64k) / (context − 64k); below both it is refused → keep working, end the turn. Never mid unverified edit sequence, right after a reset, or to escape unsolved problem. Refused without notes write in current window → write notes, call again when the fill allows. Reset lands when the run settles: finish work in old window, call new_context last, end turn.\n4. Pressure: get_context_remaining shows tokens left and whether a reset is allowed. From the 64k threshold the reminder line stands in EVERY request until the window changes; it repeats each turn on purpose, because one line gets ignored. Obligation on that line: finish the current step, checkpoint notes → call new_context → end the turn; no new work in this window. A refused or dropped reset is not announced in the context: read lastReset in get_context_remaining. Window overflows without reset → host emergency compaction; it closes the window too; notes stay on disk, read them after.\n5. history: list_windows, list_items, read_item, search_contents over closed and open windows; original tool outputs live there.\n6. notes = working memory, not source of truth: load-bearing fact → re-check in file or tool result before it decides a step (rule 70, 71).\n\nFOLLOW THIS RULE TO THE LETTER\n",
+  "_contract": {
+    "steps": [
+      "S3",
+      "S6"
+    ],
+    "source": "task cycle 205544-session-notes-context-windows, /home/penis/plans/205544-session-notes-context-windows.md"
+  },
+  "_comment": "New rule 2026-11-29 (owner order 2026-11-28): port of the Codex history-notes mechanism, extension lib/context-window.ts. New normative clauses audited against every catalog rule in the plan. Cadence every_n_turns: 6 + save obligation added 2026-11-29 by owner order M20 («напоминаний больше нужно сделать на заметки тогда. inject-rules с каденцией, с обязательством…»); it reverses the 2026-11-24 no-step-reminders decision for THIS rule only.",
+  "remind": {
+    "suffix": "[89-context-windows] notes reminder (every 6 completed steps): useful knowledge learned in this window — verified fact, decision + why, reusable recipe, refutation — save it to notes NOW (notes append_to_file). No new knowledge → no write, continue.",
+    "every_n_tools": 6
+  },
+  "source": {
+    "harness": "omo",
+    "file": "/home/penis/.omo/agent/rules/89-context-windows.json",
+    "every_n_turns": 6,
+    "adaptations": []
+  }
+}

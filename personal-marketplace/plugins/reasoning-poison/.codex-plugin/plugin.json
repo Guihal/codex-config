@@ -1,7 +1,7 @@
 {
   "name": "reasoning-poison",
-  "version": "0.3.0",
-  "description": "Independent reasoning-poison, user-intent and project-source reminders, plus the 14-rule standing-rules catalogue with per-rule cadences and user-input triggers.",
+  "version": "0.4.1",
+  "description": "Independent reasoning-poison, user-intent and project-source reminders, plus the OMO standing-rules catalogue with per-rule cadences and user-input triggers.",
   "author": {
     "name": "Local developer"
   },

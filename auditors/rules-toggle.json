@@ -1,0 +1,15 @@
+{
+  "_comment": "Rules-toggle auditor (owner decision 2026-11-24): runs in every session where auditors run, and switches the standing rules of the session it audits through the rules_toggle tool — OFF when unrelated to the current work, ON when needed while off. Uses the configured auditor model; cadence not tighter than rules.",
+  "name": "rules-toggle",
+  "every_n_turns": 6,
+  "on_turn_end": true,
+  "on_agent_end": true,
+  "every_n_agent_ends": 1,
+  "model": "opencode-go/subq-savant-1.4-free",
+  "prompt_file": "rules-toggle.md",
+  "enabled": false,
+  "thinking": "low",
+  "timeout_min": 10,
+  "max_context_chars": 150000,
+  "deliver_verdict": true
+}

@@ -1,0 +1,19 @@
+{
+  "name": "86-owner-references-recent-agent-context",
+  "apply": [
+    "*"
+  ],
+  "send_on_start": true,
+  "send_on_subagent": true,
+  "body": "[86-owner-references-recent-agent-context] Owner's message continues the live conversation\n\nTriggers RU: «что ты писал выше», «как ты сказал», «я про твоё», коррекция или дополнение задачи сразу после ответа агента.\n\nDesired behavior\nOwner writes on top of what the agent said just now, not in a vacuum. A short remark, a correction, an addition to the task often points at the agent's own recent words: a conclusion, a finding, a proposal, a number, a wording, an open question from the latest agent messages.\n\nExecutable contract\n1. New user message → read it against the agent's latest messages in this session first. Ask: which agent statement does it point to?\n2. Owner refers to an agent statement → that statement is part of the task context. Take its meaning; never read the remark as standalone.\n3. Agent statement ≠ owner requirement. Requirement = owner words + what they point to. Name the link in one line before acting on it.\n4. Agent's recent claim contradicts a source → source wins; say so once.\n5. After compaction or reset → recover the agent's recent messages through the history tool before reading the remark.\n\nAnti-patterns\nReading a short remark as a standalone order; ignoring the agent's own earlier finding the owner refers to; treating the agent's statement as the owner's requirement.\n\nFOLLOW THIS RULE TO THE LETTER",
+  "_comment": "Owner decision 2026-12-03: the owner often refers to the agent's recent messages when writing, correcting or extending a task; such messages are read against the live conversation.",
+  "remind": {
+    "once": true
+  },
+  "source": {
+    "harness": "omo",
+    "file": "/home/penis/.omo/agent/rules/86-owner-references-recent-agent-context.json",
+    "every_n_turns": null,
+    "adaptations": []
+  }
+}

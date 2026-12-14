@@ -380,12 +380,19 @@ test("PS-6: the installed standing-rules catalogue loads with a digest inside th
     CODEX_STANDING_RULES_DIR: directory,
   });
   assert.deepEqual(problems, []);
-  assert.equal(rules.length, 16);
+  assert.equal(rules.length, 14);
   const digest = catalogueDigest(rules, directory);
   assert.ok(digest.length < 3000, `digest too large: ${digest.length}`);
+  const env = { CODEX_STANDING_RULES_DIR: directory };
+  const session_id = "installed-all";
+  const send = hook_event_name => context(invoke({session_id, hook_event_name}, env)) ?? "";
+  const startText = send("SessionStart");
+  const calls = Array.from({length: 18}, () => send("PostToolUse"));
   for (const rule of rules) {
+    assert.ok(startText.includes(rule.name), rule.name);
+    assert.ok(calls.some(text => text.includes(rule.body)), rule.name);
     assert.ok(rule.body.length > 500, `${rule.name} body looks truncated`);
-    if (!rule.sendFullRule) {
+    if (!rule.sendFullRule && (rule.everyNTools || rule.everyInput)) {
       assert.ok(
         rule.suffix.length > 200,
         `${rule.name} suffix looks truncated`,

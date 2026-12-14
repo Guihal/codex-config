@@ -16,7 +16,7 @@ const DEFAULT_LARGE_OUTPUT_BYTES = 8192;
 // Codex truncates an injected hook context to a few kilobytes and keeps the
 // head and the tail of it. The pinned payloads already take about 4.8 KB, so
 // the catalogue part of one injection has to stay well below the limit.
-const DEFAULT_CATALOGUE_BUDGET = 3000;
+const DEFAULT_CATALOGUE_BUDGET = 7500;
 
 function positiveInteger(value, fallback) {
   const parsed = Number(value);
@@ -88,8 +88,8 @@ export function decide(event, current, environment = process.env) {
   const state = current ?? initialState();
   const fresh = current === null;
   const next = { ...state };
-  // The catalogue is read outside the session lock by the caller and handed
-  // over with the event, so the locked section stays a short state update.
+  // The catalogue is read outside the session lock by the caller and supplied
+  // on the event to keep the transaction short.
   const { rules, problems } = event.__standingRules ?? loadCatalogue(environment);
 
   // Spec: PS-6 (../README.md#standing-rules-catalogue).

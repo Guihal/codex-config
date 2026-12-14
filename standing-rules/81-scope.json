@@ -1,0 +1,27 @@
+{
+  "name": "81-scope",
+  "apply": [
+    "*"
+  ],
+  "send_on_start": true,
+  "send_on_subagent": true,
+  "body": "[81-scope] Closed scope\n\nDesired behavior\nWhole requirement closed, with checked material risks. Code writing is owned by 88-code-writing items 1-4.\n\nExecutable contract\n1. Before action: name the path that closes the whole requirement (88-code-writing item 1).\n2. Fix regressions caused by the change and defects on the required path. Run the main path and every adjacent path sharing touched code, contract or surface. Reproduce each adjacent failure found live, fix it in the same diff and record it, even if it predates the change. Leave independent improvements outside the task. Respect explicit owner limits and role permissions. If unable to repair, hand the reproduction to the delivery owner and keep the issue open. Deletion follows 88-code-writing item 18.\n\nFOLLOW THIS RULE TO THE LETTER\n",
+  "_contract": {
+    "steps": [
+      "S3",
+      "S5",
+      "S6"
+    ],
+    "source": "docs/standing-rules/03-contracts.md"
+  },
+  "_comment": "Merged from 79/81/83 (2026-11-08 shrink). Same moment (designing and making the edit) and same executor, per decision rule D5. Norm traceability: /home/penis/plans/2252-rules-coverage.md; rewritten 2026-11-28 by owner order: scope only, code-writing norms moved to 88-code-writing",
+  "remind": {
+    "once": true
+  },
+  "source": {
+    "harness": "omo",
+    "file": "/home/penis/.omo/agent/rules/81-scope.json",
+    "every_n_turns": null,
+    "adaptations": []
+  }
+}

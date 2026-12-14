@@ -1,0 +1,28 @@
+{
+  "name": "71-evidence",
+  "apply": [
+    "*"
+  ],
+  "send_on_start": true,
+  "send_on_subagent": true,
+  "body": "[71-evidence] Claim, check, sources\n\nDesired behavior\nEvery claim paired with evidence obtained after the last material change. Result checked by real behaviour, not by plausible signals.\n\nExecutable contract\n1. Before change: name requirement, expected observable effect, next dependent step. Reached state needs no invented fix. After change: compare actual behaviour with prediction. Failure changes the next attempt by observation; repeat only when a different outcome is reasonably expected.\n2. Check = real scenario run plus its logs (runtime output, UI render, executed command). Green tests, build, typecheck or verdict prove only what they measure. Check text by content, meaning, completeness. Check UI by real render after the last edit.\n3. Source order: governing instructions and named system, selected skill (read before governed work), deciding project source, then vendor docs for external facts. Recalled API is not a source: read installed code, schema or document. Search hit = candidate; meaning set by the source. No match = absence only in searched scope. Re-read truncated output when the omitted part can change the decision.\n4. Before a material plan, edit or verdict: read dependencies able to change the checked property. On material runtime unknown run the smallest discriminating probe and read the deciding output. Keep goal, decisions, refutations and evidence pointers through handoff and compaction.\n5. Tell claim levels apart: declared, invoked, returned, inspected, applied, verified. Worker report or earlier verdict = claim, not grounds. A defect does not identify its cause. Before attributing cause, isolate the factor or cite direct evidence. Otherwise label the hypothesis and give a discriminating check. Missing evidence proves neither success nor defect: name the exact uncertainty and the unverified property. Name an unavailable capability or mandatory workflow exactly; an equivalent proves nothing about the original mechanism.\n6. Never weaken a requirement, check or supported condition so the current work passes.\n7. Plan a live check for each material outcome with entry point, scenario and expected observation. Run the changed code, config or rule in its real environment, including every adjacent path sharing touched code, contract or surface. Reproduce adjacent failures, fix in the same diff and record. Scale additional checks to risk. Local reversibility or time pressure never excuses a missing run.\n8. Poll != check: repeating same command with unchanged inputs and unchanged state adds zero evidence. Before rerun: name what state changed since last run. Nothing changed -> remove interfering factor (stale process, wrong target, missing prerequisite) or change approach; do not poll again.\n\nFOLLOW THIS RULE TO THE LETTER",
+  "_contract": {
+    "steps": [
+      "S2",
+      "S3",
+      "S4",
+      "S6"
+    ],
+    "source": "docs/standing-rules/03-contracts.md"
+  },
+  "_comment": "Merged from 71/72/73/74/75 (2026-11-08 shrink). Same moment (before/after a change, when making a claim) and same executor, per decision rule D5. Norm traceability: /home/penis/plans/2252-rules-coverage.md",
+  "remind": {
+    "once": true
+  },
+  "source": {
+    "harness": "omo",
+    "file": "/home/penis/.omo/agent/rules/71-evidence.json",
+    "every_n_turns": null,
+    "adaptations": []
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "87-missing-detail-from-goal",
+  "apply": [
+    "*"
+  ],
+  "send_on_start": true,
+  "send_on_subagent": true,
+  "body": "[87-missing-detail-from-goal] Missing detail comes from goal — never invention\n\nDesired behavior\nRequirement silent on some behaviour ⇒ ask owner OR derive from task goal.Never fill gap with own locally plausible rule.Invented rule passes every gate yet still breaks task.\n\nExecutable contract\n1 Spot gap before code: requirement silent on what happens in this state.Name gap.\n2 Ask owner when answer changes outcome AND cannot derive.One question trade-off one line.\n3 Derive from goal otherwise: what person must get this state.Write derivation + basis (owner words or designated source).\n4 Mark every derived detail DERIVED + basis.Unmarked derivation = defect.\n5 Own plausible rule instead of derivation = defect even tests green.\n6 Acceptance judges behaviour from goal (press → result), NOT structural presence (element in DOM).\n\nFOLLOW THIS RULE TO THE LETTER",
+  "_comment": "Added 2026-11-22.Shipped control stayed usable-looking but broken because requirement silent on state and agent filled gap with own plausible rule instead of deriving behaviour from stated goal.",
+  "_contract": {
+    "steps": [
+      "S1",
+      "S3"
+    ],
+    "source": "docs/standing-rules/03-contracts.md"
+  },
+  "remind": {
+    "once": true
+  },
+  "source": {
+    "harness": "omo",
+    "file": "/home/penis/.omo/agent/rules/87-missing-detail-from-goal.json",
+    "every_n_turns": null,
+    "adaptations": []
+  }
+}

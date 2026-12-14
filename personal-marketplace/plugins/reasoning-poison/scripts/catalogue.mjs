@@ -53,7 +53,8 @@ export function loadCatalogue(environment = process.env) {
       problems.push(`${file}: missing name or body`);
       continue;
     }
-    if (!Number.isInteger(cadence) || cadence < 1) {
+    const once = parsed?.remind?.once === true && cadence == null && !everyInput;
+    if (!once && (!Number.isInteger(cadence) || cadence < 1)) {
       if (!everyInput) {
         problems.push(
           `${file}: remind.every_n_tools must be a positive integer`,
@@ -61,7 +62,7 @@ export function loadCatalogue(environment = process.env) {
         continue;
       }
     }
-    if (!sendFullRule && (typeof suffix !== "string" || !suffix.trim())) {
+    if (!once && !sendFullRule && (typeof suffix !== "string" || !suffix.trim())) {
       problems.push(
         `${file}: remind.suffix must be a non-empty string unless send_full_rule is set`,
       );
@@ -109,6 +110,9 @@ export function catalogueDigest(rules, directory) {
   const lines = [
     `[Каталог правил Codex] Поведенческие правила, перенесённые из omo. Полный контракт правила лежит в файле ${directory}/<имя-правила>.json; читай его, когда правило стало релевантным.`,
   ];
+  if (rules.some(rule => rule.name === "89-context-windows")) {
+    lines.push("В Codex инструменты OMO применяются только при наличии. Вместо notes сохраняй через agent_state только переиспользуемые приёмы. Состояние работы остаётся в диалоге. Сжатием управляет Codex. Без rules_toggle применяй правила по релевантности.");
+  }
   for (const rule of rules) {
     lines.push(`- ${rule.name}: ${summarize(rule, 90)}`);
   }

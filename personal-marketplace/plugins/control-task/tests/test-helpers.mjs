@@ -78,7 +78,7 @@ export function setTask(sessionId, token, taskBody) {
         name: "control_task_set",
         arguments: {
           base_token: token,
-          task_body: taskBody,
+          goal: taskBody, explicit: [], implicit: [], constraints: [], sources: [],
           reason: "The user defined the durable task",
         },
         _meta: { threadId: sessionId },

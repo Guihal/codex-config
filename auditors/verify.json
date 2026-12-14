@@ -1,0 +1,11 @@
+{
+  "_comment": "Verify auditor: does the agent's claim of done/fixed/passing match actual evidence in this session? DISABLED 2026-07-24 to halve watchdog quota cost. Model moved to opencode-go 2026-08-03.",
+  "name": "verify",
+  "every_n_turns": 20,
+  "model": "opencode-go/subq-savant-1.4-free",
+  "prompt_file": "verify.md",
+  "enabled": false,
+  "thinking": "low",
+  "timeout_min": 10,
+  "max_context_chars": 150000
+}

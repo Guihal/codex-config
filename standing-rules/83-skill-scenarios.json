@@ -1,0 +1,25 @@
+{
+  "name": "83-skill-scenarios",
+  "apply": [
+    "*"
+  ],
+  "send_on_start": true,
+  "send_on_subagent": true,
+  "body": "[83-skill-scenarios] Skill = usage scenarios; tools carry scenarios\n\nDesired behavior\nSkill = knowledge of HOW to use, not WHAT thing is. Core of skill = scenarios: when it fires, what it takes, what it returns, what it never does. Description = discovery pointer (name + triggers), never manual. Tool descriptions carry same: each tool states its use scenarios, so agent picks tool by scenario match without reading code.\n\nExecutable contract\n1. Skill file states scenarios first: trigger phrases (Russian markers stay Russian: «когда вызывать», «по скиллу», «сценарии использования»), inputs, outputs, non-goals. No scenario → skill unusable → fix skill, never guess use.\n2. Tool description states scenarios: when to call, what it returns, what it does not do. Pick tool by scenario match; schema decides call shape, catalog never proves capability.\n3. Before governed work: read selected skill via loader. Description alone never authorizes use.\n4. Writing or editing a rule uses rule-authoring skill (omo-rules-agents-edits) and task skill (task): crystal/plan, critic gates, contradiction audit, dry run on copy. No hand-written rule bypasses gates. The rule-authoring skill lives at `/home/penis/.omo/memory/agents/omo-server-66b48a7c/repo/skills/omo-rules-agents-edits/SKILL.md` (not installed as a runtime skill).\n5. New scenario knowledge goes to skill or tool description it governs, never to one-off prompt. Repeated prompt-inlined scenario = missing scenario in skill/tool → fix there.",
+  "_contract": {
+    "steps": [
+      "S2"
+    ],
+    "source": "docs/standing-rules/03-contracts.md"
+  },
+  "_comment": "Owner-ordered rule (user verbatim 2026-11-15): skill = usage scenarios; scenarios live in tool descriptions; rule edits via omo-rules-agents-edits + task skills. Old rules win on conflict; this file yields. Step cadence removed by owner decision 2026-11-24 in favour of the rules_toggle tool.",
+  "remind": {
+    "once": true
+  },
+  "source": {
+    "harness": "omo",
+    "file": "/home/penis/.omo/agent/rules/83-skill-scenarios.json",
+    "every_n_turns": null,
+    "adaptations": []
+  }
+}

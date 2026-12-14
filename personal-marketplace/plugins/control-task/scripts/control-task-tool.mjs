@@ -5,58 +5,39 @@ import { rotateToken, transactSessionState } from "./state.mjs";
 
 export const MAX_TASK_BYTES = 32 * 1024;
 const MAX_REASON_LENGTH = 1_000;
-const MAX_ADD_ITEMS = 64;
+import { SECTIONS, validSection } from "./state-schema.mjs";
 
-export const SET_TOOL = {
-  name: "control_task_set",
-  title: "Set Session Control Task",
-  description: `${DERIVED_TASK_RULE} ${UPDATE_RULE} Use the latest injected base token; binding is only this Codex session.`,
-  inputSchema: {
-    type: "object",
-    properties: {
-      base_token: { type: "string", minLength: 16 },
-      task_body: { type: "string", minLength: 1 },
-      reason: { type: "string", minLength: 1, maxLength: 1000 },
-    },
-    required: ["base_token", "task_body", "reason"],
-    additionalProperties: false,
-  },
-  annotations: {
-    title: "Set Session Control Task",
-    readOnlyHint: false,
-    destructiveHint: false,
-    idempotentHint: false,
-    openWorldHint: false,
-  },
+const fields = Object.fromEntries(SECTIONS.map(key => [
+  key, {type: "array", items: {type: "string", minLength: 1}},
+]));
+const common = {
+  base_token: { type: "string", minLength: 16 },
+  reason: { type: "string", minLength: 1, maxLength: MAX_REASON_LENGTH },
+  ...fields,
 };
 
-export const ADD_TOOL = {
-  name: "control_task_add",
-  title: "Add Items To Session Control Task",
-  description: `${DERIVED_TASK_RULE} ${UPDATE_RULE} Appends items to the anchored task instead of replacing the whole body. Items already present (compared after trimming, collapsing whitespace and lowercasing) are skipped, so repeating the same call converges instead of growing the anchor. Use the latest injected base token; binding is only this Codex session.`,
-  inputSchema: {
-    type: "object",
-    properties: {
-      base_token: { type: "string", minLength: 16 },
-      items: {
-        type: "array",
-        minItems: 1,
-        maxItems: 64,
-        items: { type: "string", minLength: 1, maxLength: 4000 },
-      },
-      reason: { type: "string", minLength: 1, maxLength: 1000 },
+function taskTool(name, title, action, properties, required) {
+  return {
+    name, title,
+    description: [action, DERIVED_TASK_RULE, UPDATE_RULE,
+      "Use the latest injected base token. Returns session-bound revision and status."].join(" "),
+    inputSchema: {
+      type: "object", properties, additionalProperties: false,
+      required: ["base_token", "reason", ...required],
     },
-    required: ["base_token", "items", "reason"],
-    additionalProperties: false,
-  },
-  annotations: {
-    title: "Add Items To Session Control Task",
-    readOnlyHint: false,
-    destructiveHint: false,
-    idempotentHint: true,
-    openWorldHint: false,
-  },
-};
+    annotations: {title, readOnlyHint: false, destructiveHint: false,
+      idempotentHint: false, openWorldHint: false},
+  };
+}
+
+export const SET_TOOL = taskTool("control_task_set", "Set Session Control Task",
+  "Replace the complete session document on initial assignment or changed outcome.",
+  {...common, goal: {type: "string", minLength: 1, description: "ONE statement of a checkable state of the world: what will be true when the work is done."}},
+  ["goal", ...SECTIONS]);
+
+export const ADD_TOOL = taskTool("control_task_add", "Add Session Requirements",
+  "Only append genuinely new section entries when the goal stays unchanged. Never changes goal.",
+  common, []);
 
 export function toolError(message) {
   return {
@@ -87,64 +68,32 @@ export function isValidToken(actual, supplied) {
   return crypto.timingSafeEqual(Buffer.from(actual), Buffer.from(supplied));
 }
 
-function validateArguments(args) {
+function validateArguments(args, tool) {
   if (!args || typeof args !== "object" || Array.isArray(args)) {
     throw new Error("arguments must be an object");
   }
-  const allowed = new Set(["base_token", "task_body", "reason"]);
-  const unknown = Object.keys(args).find((key) => !allowed.has(key));
-  if (unknown) throw new Error(`unknown argument: ${unknown}`);
-  if (typeof args.base_token !== "string") {
-    throw new Error("base_token must be a string");
+  const schema = tool.inputSchema;
+  for (const key of Object.keys(args)) {
+    if (!Object.hasOwn(schema.properties, key)) throw new Error("unknown argument: " + key);
   }
-  if (typeof args.task_body !== "string" || args.task_body.trim() === "") {
-    throw new Error("task_body must not be empty");
-  }
-  if (Buffer.byteLength(args.task_body, "utf8") > MAX_TASK_BYTES) {
-    throw new Error(`task_body exceeds ${MAX_TASK_BYTES} bytes`);
-  }
-  if (typeof args.reason !== "string" || args.reason.trim() === "") {
-    throw new Error("reason must not be empty");
-  }
-  if (args.reason.length > MAX_REASON_LENGTH) {
-    throw new Error(`reason exceeds ${MAX_REASON_LENGTH} characters`);
-  }
-  return args;
-}
-
-function validateAddArguments(args) {
-  if (!args || typeof args !== "object" || Array.isArray(args)) {
-    throw new Error("arguments must be an object");
-  }
-  const allowed = new Set(["base_token", "items", "reason"]);
-  const unknown = Object.keys(args).find((key) => !allowed.has(key));
-  if (unknown) throw new Error(`unknown argument: ${unknown}`);
-  if (typeof args.base_token !== "string") {
-    throw new Error("base_token must be a string");
-  }
-  if (!Array.isArray(args.items) || args.items.length === 0) {
-    throw new Error("items must be a non-empty array");
-  }
-  if (args.items.length > MAX_ADD_ITEMS) {
-    throw new Error(`items exceeds ${MAX_ADD_ITEMS} entries`);
-  }
-  for (const item of args.items) {
-    if (typeof item !== "string" || item.trim() === "") {
-      throw new Error("every item must be a non-empty string");
+  for (const key of schema.required) {
+    if (!Object.hasOwn(args, key)) throw new Error("missing argument: " + key);
+    if (!SECTIONS.includes(key) && (typeof args[key] !== "string" || !args[key].trim())) {
+      throw new Error(key + " must be a non-empty string");
     }
   }
-  if (typeof args.reason !== "string" || args.reason.trim() === "") {
-    throw new Error("reason must not be empty");
+  if (args.reason.length > MAX_REASON_LENGTH) throw new Error("reason exceeds 1000 characters");
+  for (const key of SECTIONS) {
+    if (Object.hasOwn(args,key) && !validSection(args[key])) {
+      throw new Error(key + " must contain only non-empty strings");
+    }
   }
-  if (args.reason.length > MAX_REASON_LENGTH) {
-    throw new Error(`reason exceeds ${MAX_REASON_LENGTH} characters`);
+  if (tool === ADD_TOOL && !SECTIONS.some(key => args[key]?.length)) {
+    throw new Error("provide new section items");
   }
   return args;
 }
 
-// Dedupe key mirroring omo's itemKey: a repeated item with different spacing or
-// casing must converge instead of growing the anchor, and the byte ceiling must
-// hold here too — otherwise a later control_task_set would reject the document.
 export function itemKey(value) {
   return value.trim().replace(/\s+/g, " ").toLowerCase();
 }
@@ -152,54 +101,40 @@ export function itemKey(value) {
 export function addTask(params) {
   try {
     const sessionId = getThreadId(params);
-    const args = validateAddArguments(params.arguments);
+    const args = validateArguments(params.arguments, ADD_TOOL);
     let addedCount = 0;
     let skippedCount = 0;
     const state = transactSessionState(sessionId, "unavailable", (current) => {
       if (!isValidToken(current.baseToken, args.base_token)) {
         throw new Error("stale or invalid base_token");
       }
-      if (
-        current.status !== "current" ||
-        typeof current.taskBody !== "string"
-      ) {
-        throw new Error(
-          "no control task recorded; call control_task_set first",
-        );
+      if (current.status !== "current" || !current.goal) {
+        throw new Error("no structured task recorded; call control_task_set first");
       }
-      const known = new Set(
-        current.taskBody
-          .split("\n")
-          .filter((line) => line.trim() !== "")
-          .map(itemKey),
-      );
-      const fresh = [];
-      for (const item of args.items) {
-        const key = itemKey(item);
-        if (known.has(key)) {
-          skippedCount += 1;
-          continue;
+      // A source and an explicit requirement may legitimately quote identical text.
+      const updates = {};
+      for (const key of SECTIONS) {
+        if (!args[key]?.length) continue;
+        const known = new Set(current[key].map(itemKey));
+        updates[key] = [...current[key]];
+        for (const item of args[key]) {
+          const normalized = itemKey(item);
+          if (known.has(normalized)) {
+            skippedCount++;
+          } else {
+            known.add(normalized);
+            updates[key].push(item.trim());
+            addedCount++;
+          }
         }
-        known.add(key);
-        fresh.push(item.trim());
       }
-      addedCount = fresh.length;
-      if (fresh.length === 0) {
-        return { ...current, reason: args.reason };
-      }
-      const separator = current.taskBody.endsWith("\n") ? "" : "\n";
-      const nextBody = current.taskBody + separator + fresh.join("\n") + "\n";
-      if (Buffer.byteLength(nextBody, "utf8") > MAX_TASK_BYTES) {
-        throw new Error(
-          `resulting task_body would exceed ${MAX_TASK_BYTES} bytes; use control_task_set to rewrite the anchor`,
-        );
-      }
+      if (!addedCount) return current;
       return {
         ...current,
         status: "current",
         revision: current.revision + 1,
         baseToken: rotateToken(),
-        taskBody: nextBody,
+        ...updates,
         reason: args.reason,
         updatedAt: new Date().toISOString(),
       };
@@ -230,7 +165,7 @@ export function addTask(params) {
 export function setTask(params) {
   try {
     const sessionId = getThreadId(params);
-    const args = validateArguments(params.arguments);
+    const args = validateArguments(params.arguments, SET_TOOL);
     const state = transactSessionState(sessionId, "unavailable", (current) => {
       if (!isValidToken(current.baseToken, args.base_token)) {
         throw new Error("stale or invalid base_token");
@@ -240,7 +175,9 @@ export function setTask(params) {
         status: "current",
         revision: current.revision + 1,
         baseToken: rotateToken(),
-        taskBody: args.task_body,
+        taskBody: null,
+        goal: args.goal.trim(),
+        ...Object.fromEntries(SECTIONS.map(key => [key, args[key]])),
         reason: args.reason,
         updatedAt: new Date().toISOString(),
       };
