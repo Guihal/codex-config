@@ -1,6 +1,6 @@
 {
   "name": "auditors",
-  "version": "0.1.6",
+  "version": "0.1.9",
   "description": "Background Pi audits of working and stopping Codex sessions.",
   "author": {
     "name": "Local developer"

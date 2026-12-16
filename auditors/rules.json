@@ -1,5 +1,5 @@
 {
-  "_comment": "Audit active rule clauses and routing. Separate findings from actionable interventions.",
+  "_comment": "Audit applicable Codex project rules and routing. Separate findings from actionable interventions.",
   "name": "rules",
   "every_n_turns": 6,
   "on_turn_end": true,
@@ -7,10 +7,9 @@
   "every_n_agent_ends": 1,
   "model": "opencode-go/subq-savant-1.4-free",
   "prompt_file": "rules.md",
-  "enabled": false,
+  "enabled": true,
   "thinking": "low",
   "timeout_min": 10,
   "max_context_chars": 150000,
-  "skip_when_env": "PI_SUBAGENT_CHILD",
   "deliver_verdict": true
 }

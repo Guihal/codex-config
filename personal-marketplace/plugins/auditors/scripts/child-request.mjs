@@ -8,14 +8,14 @@ import { parseVerdict } from "./verdict.mjs";
 
 export function request(
   dir,
-  { cfg, model, cwd, sessionId, configDir = roles },
+  { cfg, model, cwd, sessionId, parentSessionId, configDir = roles },
   prompt,
 ) {
   const env = {
     ...process.env,
     PI_AUDITOR: "1",
     OMO_AUDITOR: "1",
-    OMO_AUDITOR_PARENT_SESSION_ID: sessionId,
+    OMO_AUDITOR_PARENT_SESSION_ID: parentSessionId ?? sessionId,
   };
   delete env.PI_COMPACTION_SUMMARIZER;
   const bin = env.PI_AUDITOR_BIN || join(homedir(), ".local", "bin", "pi_rust");

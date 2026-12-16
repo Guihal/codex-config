@@ -101,8 +101,18 @@ export function renderBareActions(entries, maxChars) {
   return text.length <= maxChars ? text : text.slice(text.length - maxChars);
 }
 
+function renderOwnerBlock(control) {
+  const lines = [
+    "Owner obligations (authoritative; from owner-obligations.md / delegated assignment):",
+  ];
+  lines.push(control.ownerObligations || "Not recorded.");
+  return lines.join("\n");
+}
+
 function renderControlBlock(control) {
-  const lines = ["Durable task the executor worked against:"];
+  const lines = [
+    "Agent claim (control-state, thread goal, or summary; never a requirement):",
+  ];
   if (control.taskBody) {
     lines.push(control.taskBody);
   } else {
@@ -118,9 +128,11 @@ export function buildBareAuditPrompt(
   readEvidence = null,
 ) {
   const sections = [
-    "# What the executor was asked to do",
+    "# What the owner asked the executor to do",
     request ?? "Not available.",
-    "# What the executor declared (control-state)",
+    "# Durable owner obligations",
+    renderOwnerBlock(control),
+    "# What the executor or harness claimed (non-authoritative)",
     renderControlBlock(control),
     context,
   ];

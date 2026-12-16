@@ -102,7 +102,7 @@ function ownedRun(path) {
       ))
   );
 }
-export function reserve({ cfg, sessionId, trigger, runId }) {
+export function reserve({ cfg, sessionId, trigger, runId, actor }) {
   for (const id of [sessionId, cfg.name])
     if (typeof id !== "string" || !/^[A-Za-z0-9_-]{1,200}$/.test(id))
       throw Error(
@@ -129,6 +129,9 @@ export function reserve({ cfg, sessionId, trigger, runId }) {
       owner: "auditors@personal",
       seq: trigger.seq,
       sessionId,
+      parentSessionId: actor?.parentSessionId ?? sessionId,
+      agentId: actor?.agentId ?? null,
+      agentType: actor?.agentType ?? null,
       runId,
       role: cfg.name,
       trigger: trigger.kind,
@@ -172,7 +175,7 @@ export function historyText(dir, history) {
   }
   return lines.length
     ? redact(
-        "# Recorded failing audit verdicts from this session (auditor reports, not user text)\n\nCheck delivery and response in context. Reuse earlier keys for unchanged routes. A recorded finding alone proves no delivery.\n\n" +
+        "# Recorded failing audit verdicts from this actor (auditor reports, not user text)\n\nCheck delivery and response in context. A recorded finding alone proves no delivery. Keys correlate repeated gaps and never suppress later delivery; repeat a confirmed finding when new evidence or a changed final answer leaves it unresolved.\n\n" +
           lines.join("\n") +
           "\n",
       )
