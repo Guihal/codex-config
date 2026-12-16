@@ -537,6 +537,6 @@ These obligations bind every role, including runtime-bundled roles whose prompts
   `~/.codex/plugins/cache/personal/<name>/<version>/`, so a plugin edit needs a version bump and a
   `codex plugin add <name>@personal` in a real session.
 - Roles `~/.codex/agents/*.toml`; the five task-cycle roles are generated from
-  `~/.pi/agent/agents/*.md` by `~/harness-lib/bin/sync-codex-task-roles`.
+  `~/.omo/agent/agents/*.md` by `~/harness-lib/bin/sync-codex-task-roles`.
 - Skills `~/.codex/skills/`; their sources live in `~/.agents/skills/` and are linked, not copied,
   so one edit serves both harnesses.

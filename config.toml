@@ -1,8 +1,8 @@
 approvals_reviewer = "user"
 approval_policy = "never"
 experimental_compact_prompt_file = "/home/penis/.codex/prompts/rich-compaction.md"
-model = "gpt-6.3-astra"
-model_reasoning_effort = "medium"
+model = "deepseek-v4.1-flash"
+model_reasoning_effort = "high"
 project_doc_fallback_filenames = ["CLAUDE.md"]
 project_doc_max_bytes = 65536
 
@@ -326,6 +326,9 @@ trust_level = "trusted"
 [projects."/home/penis/projects/pi_agent_rust"]
 trust_level = "trusted"
 
+[projects."/home/penis/projects/gen"]
+trust_level = "trusted"
+
 [plugins."project-structure@personal"]
 enabled = true
 
@@ -477,27 +480,35 @@ trusted_content_hash = "sha256:62f0e8ce2f7b0c805fba078694818c2474367bdb9806bc349
 
 [hooks.state."auditors@personal:hooks/hooks.json:pre_tool_use:0:0"]
 trusted_hash = "sha256:bd58460da2fa0ad3d44378da4d4ab4172512201cbaf27a4f352ab1daf3956581"
-trusted_content_hash = "sha256:fd9dcf49b65d495cb43de8d8e8b43a66f1b1882e13106e2ec666f60e0bb93c15"
+trusted_content_hash = "sha256:82d979ac02b0c59af7b2da3fe24c9f4a224f30f2469acb61d424994a3b98e994"
 
 [hooks.state."auditors@personal:hooks/hooks.json:post_tool_use:0:0"]
 trusted_hash = "sha256:471a64e63347acc131040810ca36a43ef95bd828e1349d29e31aba05548c6761"
-trusted_content_hash = "sha256:fd9dcf49b65d495cb43de8d8e8b43a66f1b1882e13106e2ec666f60e0bb93c15"
+trusted_content_hash = "sha256:82d979ac02b0c59af7b2da3fe24c9f4a224f30f2469acb61d424994a3b98e994"
 
 [hooks.state."auditors@personal:hooks/hooks.json:session_start:0:0"]
 trusted_hash = "sha256:a1fdbd758d352416cdff55005c8c2740ac3f3bea6fc981a0b75d2cbd80d6a07f"
-trusted_content_hash = "sha256:fd9dcf49b65d495cb43de8d8e8b43a66f1b1882e13106e2ec666f60e0bb93c15"
+trusted_content_hash = "sha256:82d979ac02b0c59af7b2da3fe24c9f4a224f30f2469acb61d424994a3b98e994"
 
 [hooks.state."auditors@personal:hooks/hooks.json:user_prompt_submit:0:0"]
 trusted_hash = "sha256:0b4ceb6a850802e803aa970c832e4518e0cc44541b22a1f5b2ca8920c728345f"
-trusted_content_hash = "sha256:fd9dcf49b65d495cb43de8d8e8b43a66f1b1882e13106e2ec666f60e0bb93c15"
+trusted_content_hash = "sha256:82d979ac02b0c59af7b2da3fe24c9f4a224f30f2469acb61d424994a3b98e994"
 
 [hooks.state."auditors@personal:hooks/hooks.json:stop:0:0"]
 trusted_hash = "sha256:ae37a6025828ec56cac4ad1435fb84593c8b0788f611805b8200a2fee46ad91f"
-trusted_content_hash = "sha256:fd9dcf49b65d495cb43de8d8e8b43a66f1b1882e13106e2ec666f60e0bb93c15"
+trusted_content_hash = "sha256:82d979ac02b0c59af7b2da3fe24c9f4a224f30f2469acb61d424994a3b98e994"
 
 [hooks.state."auditors@personal:hooks/hooks.json:interrupt:0:0"]
 trusted_hash = "sha256:ff529515c97d485072a8cdbc0c6bd0f3ae74c40d9bd562060317cbd2aab7c826"
-trusted_content_hash = "sha256:fd9dcf49b65d495cb43de8d8e8b43a66f1b1882e13106e2ec666f60e0bb93c15"
+trusted_content_hash = "sha256:82d979ac02b0c59af7b2da3fe24c9f4a224f30f2469acb61d424994a3b98e994"
+
+[hooks.state."auditors@personal:hooks/hooks.json:subagent_start:0:0"]
+trusted_hash = "sha256:cf857646b3b02d8293aba4d5c0741428c91c2396c991a298cee37f742d04452d"
+trusted_content_hash = "sha256:82d979ac02b0c59af7b2da3fe24c9f4a224f30f2469acb61d424994a3b98e994"
+
+[hooks.state."auditors@personal:hooks/hooks.json:subagent_stop:0:0"]
+trusted_hash = "sha256:51af04b95bd8382c181c972f188eebf9ca58ff0ee4cddc260ac71717bc94cb42"
+trusted_content_hash = "sha256:82d979ac02b0c59af7b2da3fe24c9f4a224f30f2469acb61d424994a3b98e994"
 
 [tui]
 screen_reader_detection_done = true
